@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
+<meta name="referrer" content="no-referrer">
+<meta name="copyright" content="© 2026 Phạm Nho Hòa - tài liệu nội bộ, cấm sao chép">
+<title>Phụng sự nhân tài</title>
+<meta name="theme-color" content="#1e5b3e">
+<style>
+body{font:15px system-ui,sans-serif;margin:0;background:#f2f6f3;color:#222}
+#login,#m{max-width:340px;margin:12vh auto 0;padding:24px;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0001}
+h1{font-size:19px;margin:0 0 16px;color:#1e5b3e}
+label{display:block;margin:10px 0 4px;font-size:13px;color:#555}
+input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #cdd;border-radius:8px}
+button{width:100%;margin-top:16px;padding:11px;font-size:16px;border:0;border-radius:8px;background:#1e5b3e;color:#fff}
+#lMsg{color:#c0392b;min-height:20px;margin-top:10px;font-size:13px}
+footer{text-align:center;font-size:11px;color:#999;margin-top:18px}
+</style>
+</head>
+<body>
+<div id="m">Đang mở app...</div>
+<footer>© 2026 Phạm Nho Hòa - tài liệu nội bộ, cấm sao chép</footer>
+<template id="f"><div id="login"><h1>Phụng sự nhân tài</h1><label for="lMa">Mã đăng nhập</label><input id="lMa" autocomplete="username" autocapitalize="characters"><label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password"><button id="lGo">Đăng nhập</button><div id="lMsg"></div></div></template>
+<script>
+(function () {
+  if (window.top !== window.self) { document.body.innerHTML = ''; return; }
+  var U = 'https://ywkrsktowzhzzczlhasg.supabase.co/functions/v1/pnt/', K = 'pnt_tk';
+  function $(i) { return document.getElementById(i); }
+  function tk(v) { try { if (v === undefined) return localStorage.getItem(K) || ''; if (v) localStorage.setItem(K, v); else localStorage.removeItem(K); } catch (e) { return ''; } }
+  function form(msg) {
+    var m = $('m'); if (m) m.remove();
+    if (!$('login')) document.body.insertBefore($('f').content.cloneNode(true), document.body.firstChild);
+    $('lMsg').textContent = msg || '';
+    $('lGo').onclick = vao;
+    $('lPin').onkeydown = function (e) { if (e.key === 'Enter') vao(); };
+  }
+  function vao() {
+    var b = $('lGo'); b.disabled = true; $('lMsg').textContent = 'Đang đăng nhập...';
+    fetch(U + 'vao', { method: 'POST', credentials: 'omit', headers: { 'x-app': '1', 'content-type': 'application/json' }, body: JSON.stringify({ ma: $('lMa').value, pin: $('lPin').value }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.tk) throw new Error(j.loi || 'Máy chủ báo lỗi ' + r.status); return j; }); })
+      .then(function (j) { tk(j.tk); $('lPin').value = ''; mo(); })
+      .catch(function (e) { b.disabled = false; $('lMsg').textContent = e.message === 'Failed to fetch' ? 'Mất mạng. Kiểm tra wifi hoặc 4G.' : e.message; });
+  }
+  function mo() {
+    var t = tk(); if (!t) return form();
+    fetch(U + 'app', { cache: 'no-store', credentials: 'omit', headers: { 'x-pnt': t } })
+      .then(function (r) { if (r.status === 401) { tk(''); throw 401; } if (!r.ok) throw 0; return r.text(); })
+      .then(function (h) { document.open(); document.write(h); document.close(); })
+      .catch(function (e) { if (e === 401) form('Mời đăng nhập lại.'); else if ($('login')) { $('lGo').disabled = false; $('lMsg').textContent = 'Không mở được app. Kiểm tra wifi hoặc 4G rồi thử lại.'; } else $('m').textContent = 'Không mở được app. Kiểm tra wifi hoặc 4G rồi tải lại trang.'; });
+  }
+  mo();
+})();
+</script>
+</body>
+</html>
