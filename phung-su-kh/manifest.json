@@ -1,0 +1,1 @@
+{"name": "Phụng sự khách hàng", "short_name": "Phụng sự KH", "start_url": "./", "display": "standalone", "background_color": "#f3f1ec", "theme_color": "#1f3a5f", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
