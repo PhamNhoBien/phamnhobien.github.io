@@ -8,7 +8,7 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Phụng sự nhân tài', body: e.data ? e.data.text() : '' }; }
   var tab = d.tab === 'gv' || d.tab === 'cg' ? d.tab : '';
   var viec = [self.registration.showNotification(d.title || 'Phụng sự nhân tài', {
-    body: d.body || '', icon: 'icon-180.png', badge: 'icon-180.png', tag: d.tag || 'pnt', renotify: true,
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-180.png', tag: d.tag || 'pnt', renotify: true,
     vibrate: [200, 100, 200], data: { url: self.registration.scope + (tab ? '#tab=' + tab : ''), tab: tab }
   })];
   try {
