@@ -67,7 +67,48 @@ footer{text-align:center;font-size:11px;color:#999;margin-top:18px}
     } catch (e) {}
     try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
   }
+  /* 16/12/2026 (anh bao Android chua cai duoc, chua bat duoc thong bao):
+     1) Mo trong Zalo, Facebook... (trinh duyet trong app) thi khong cai app, khong co thong bao -> hien dai "Mo bang Chrome".
+     2) Bat su kien beforeinstallprompt cua Chrome Android -> hien nut "Cai app Nhan tai" ngay tren man hinh.
+     Phan nay nam o vo nen giu lai sau khi app thay trang (document.write). */
+  var UA = navigator.userAgent || '', AND = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/i.test(UA);
+  var IAB = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|TikTok|musical_ly|; wv\)|MicroMessenger/i.test(UA);
+  var SA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var bip = null;
+  function nut(id, html, css) {
+    try {
+      var o = document.getElementById(id); if (o) o.remove(); if (!html) return;
+      var d = document.createElement('div'); d.id = id; d.innerHTML = html;
+      d.style.cssText = 'position:fixed;left:10px;right:10px;z-index:99999;background:#1e5b3e;color:#fff;border-radius:12px;padding:10px 12px;font:14px system-ui,sans-serif;box-shadow:0 4px 16px #0004;' + css;
+      (document.body || document.documentElement).appendChild(d);
+      var x = d.querySelector('[data-x]'); if (x) x.onclick = function () { d.remove(); try { sessionStorage.setItem(id, '1'); } catch (e) {} };
+      return d;
+    } catch (e) {}
+  }
+  function daiIAB() {
+    if (!IAB || SA) return;
+    var url = location.href.split('#')[0];
+    var h = AND
+      ? '<b>Bạn đang mở trong Zalo/Facebook.</b> Trình duyệt này không cài được app và không nhận thông báo.<div style="display:flex;gap:8px;margin-top:8px"><a href="intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end" style="flex:1;text-align:center;background:#fff;color:#1e5b3e;border-radius:8px;padding:9px;font-weight:700;text-decoration:none">Mở bằng Chrome</a><span data-x style="padding:9px 6px;cursor:pointer">Để sau</span></div><div style="font-size:12px;margin-top:6px;opacity:.9">Không mở được: bấm ⋮ góc trên, chọn "Mở bằng trình duyệt".</div>'
+      : '<b>Bạn đang mở trong Zalo/Facebook.</b> Bấm ••• hoặc ⋯ góc trên, chọn "Mở bằng Safari" (hoặc "Mở trong trình duyệt"), rồi thêm app vào Màn hình chính. <span data-x style="text-decoration:underline;cursor:pointer;margin-left:6px">Để sau</span>';
+    nut('pnt_iab', h, 'top:10px');
+  }
+  function nutCai() {
+    if (SA || IAB || !bip) return;
+    try { if (sessionStorage.getItem('pnt_cai')) return; } catch (e) {}
+    var d = nut('pnt_cai', '<div style="display:flex;gap:10px;align-items:center"><img src="icon-192.png" width="36" height="36" style="border-radius:8px"><div style="flex:1"><b>Cài app Nhân tài</b><div style="font-size:12px;opacity:.9">Có biểu tượng trên màn hình, nhận thông báo cả khi app đóng</div></div><button data-cai style="width:auto;margin:0;background:#fff;color:#1e5b3e;font-weight:700;padding:8px 12px">Cài</button><span data-x style="cursor:pointer;padding:4px">✕</span></div>', 'bottom:76px');
+    var b = d && d.querySelector('[data-cai]');
+    if (b) b.onclick = function () { var e = bip; bip = null; d.remove(); if (e) { e.prompt(); e.userChoice && e.userChoice.then(function () {}).catch(function () {}); } };
+  }
+  function ngheCai() {
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; window.__pntCai = e; nutCai(); });
+    window.addEventListener('appinstalled', function () { bip = null; nut('pnt_cai', ''); });
+  }
+  ngheCai();
+  var gan0 = gan;
+  gan = function () { gan0(); ngheCai(); if (!bip && window.__pntCai) bip = window.__pntCai; setTimeout(function () { daiIAB(); nutCai(); }, 600); };
   gan();
+  daiIAB();
   mo();
 })();
 </script>
