@@ -54,9 +54,20 @@ footer{text-align:center;font-size:11px;color:#999;margin-top:18px}
     var t = tk(); if (!t) return form();
     fetch(U + 'app', { cache: 'no-store', credentials: 'omit', headers: { 'x-pnt': t } })
       .then(function (r) { if (r.status === 401) { tk(''); throw 401; } if (!r.ok) throw 0; return r.text(); })
-      .then(function (h) { document.open(); document.write(h); document.close(); })
+      .then(function (h) { document.open(); document.write(h); document.close(); gan(); })
       .catch(function (e) { if (e === 401) form('Mời đăng nhập lại.'); else if ($('login')) { $('lGo').disabled = false; $('lMsg').textContent = 'Không mở được app. Kiểm tra wifi hoặc 4G rồi thử lại.'; } else $('m').textContent = 'Không mở được app. Kiểm tra wifi hoặc 4G rồi tải lại trang.'; });
   }
+  /* 16/12/2026: app thay ca trang sau dang nhap nen mat the manifest -> Android bao "Khong the cai dat". Gan lai manifest, icon va dang ky sw.js. */
+  function gan() {
+    try {
+      var hd = document.head || document.getElementsByTagName('head')[0]; if (!hd) return;
+      [['manifest', 'manifest.json'], ['icon', 'icon-192.png'], ['apple-touch-icon', 'icon-180.png']].forEach(function (x) {
+        if (!document.querySelector('link[rel="' + x[0] + '"]')) { var l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; hd.appendChild(l); }
+      });
+    } catch (e) {}
+    try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+  }
+  gan();
   mo();
 })();
 </script>
