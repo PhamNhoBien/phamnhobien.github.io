@@ -3,6 +3,12 @@
    Khong co fetch handler: khong luu tam app, khong dung toi so lieu. */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+/* 16/12/2026: Chrome Android ban cu can service worker co fetch handler moi cho 'Cai dat ung dung'. Chi bat trang mo app (navigate) cung nguon, lay thang tu mang, khong luu tam, khong cham so lieu. */
+self.addEventListener('fetch', function (e) {
+  var r = e.request;
+  if (r.mode !== 'navigate' || r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  e.respondWith(fetch(r).catch(function () { return new Response('<meta charset="utf-8"><meta name="viewport" content="width=device-width"><p style="font:16px system-ui;padding:24px">Mất mạng. Kiểm tra wifi hoặc 4G rồi mở lại app Nhân tài.</p>', { headers: { 'content-type': 'text/html; charset=utf-8' } }); }));
+});
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Phụng sự nhân tài', body: e.data ? e.data.text() : '' }; }
